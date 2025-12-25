@@ -1,0 +1,22 @@
+[
+    {
+        "id": 1,
+        "title": "Inspiration",
+        "content": "Design improvements for the project.\n- Check accessibility\n- Dark mode support"
+    },
+    {
+        "id": 2,
+        "title": "",
+        "content": "Buy milk\nEggs\nBread"
+    },
+    {
+        "id": 3,
+        "title": "Project X",
+        "content": "Meeting at 3 PM"
+    },
+    {
+        "id": 4,
+        "title": "Recipes",
+        "content": "Pancakes:\n- Flour\n- Milk\n- Eggs"
+    }
+]
