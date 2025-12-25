@@ -7,24 +7,40 @@ const NoteInput = ({ onAddNote }) => {
     const [content, setContent] = useState('');
     const wrapperRef = useRef(null);
 
+    const handleSave = () => {
+        if (title || content) {
+            if (onAddNote) onAddNote({ title, content });
+            setTitle('');
+            setContent('');
+            setIsExpanded(false);
+        }
+    };
+
     // Close when clicking outside
     useEffect(() => {
         function handleClickOutside(event) {
             if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
-                if ((title || content) && isExpanded) {
-                    // Here you would auto-save
-                    if (onAddNote) onAddNote({ title, content });
-                    setTitle('');
-                    setContent('');
+                if (isExpanded) { // Only act if it's expanded
+                    if (title || content) { // If there's content, save it
+                        handleSave();
+                    } else { // If expanded but no content, just collapse
+                        setIsExpanded(false);
+                    }
                 }
-                setIsExpanded(false);
             }
         }
         document.addEventListener("mousedown", handleClickOutside);
         return () => {
             document.removeEventListener("mousedown", handleClickOutside);
         };
-    }, [wrapperRef, isExpanded, title, content, onAddNote]);
+    }, [wrapperRef, isExpanded, title, content, onAddNote, handleSave]); // Added handleSave to dependencies
+
+    const handleKeyDown = (e) => {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+            e.preventDefault();
+            handleSave();
+        }
+    };
 
     return (
         <div className="w-full max-w-xl mx-auto mb-8 px-4" ref={wrapperRef}>
@@ -37,6 +53,7 @@ const NoteInput = ({ onAddNote }) => {
                             placeholder="Title"
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
+                            onKeyDown={handleKeyDown}
                             className="w-full text-base font-medium placeholder-gray-500 border-none focus:ring-0 p-0"
                         />
                     </div>
@@ -48,6 +65,7 @@ const NoteInput = ({ onAddNote }) => {
                         value={content}
                         onChange={(e) => setContent(e.target.value)}
                         onClick={() => setIsExpanded(true)}
+                        onKeyDown={handleKeyDown}
                         className={`w-full text-sm placeholder-gray-600 border-none focus:ring-0 p-0 resize-none ${isExpanded ? 'min-h-[4rem]' : 'h-6 overflow-hidden'}`}
                         rows={isExpanded ? 3 : 1}
                     />
@@ -92,10 +110,8 @@ const NoteInput = ({ onAddNote }) => {
                         <div>
                             <button
                                 onClick={() => {
-                                    if (title || content) onAddNote && onAddNote({ title, content });
-                                    setIsExpanded(false);
-                                    setTitle('');
-                                    setContent('');
+                                    handleSave();
+                                    setIsExpanded(false); // Ensure closed if empty too, handled by handleSave logic slightly differently but here we force close
                                 }}
                                 className="px-6 py-2 text-sm font-medium text-gray-900 bg-transparent hover:bg-gray-100 rounded-[4px] transition-colors"
                             >

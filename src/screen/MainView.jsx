@@ -1,13 +1,18 @@
 import React, { useState } from 'react';
 import NoteInput from '../component/KeepMemo/NoteInput';
 import NoteCard from '../component/KeepMemo/NoteCard';
-import initialNotes from '../assets/data/notes.json';
+import EditNoteModal from '../component/KeepMemo/EditNoteModal';
 
-const MainView = ({ isOpen }) => {
-    const [notes, setNotes] = useState(initialNotes);
+const MainView = ({ isOpen, notes, setNotes }) => {
+    const [selectedNote, setSelectedNote] = useState(null);
 
     const addNote = (note) => {
         setNotes(prev => [{ id: Date.now(), ...note }, ...prev]);
+    };
+
+    const updateNote = (updatedNote) => {
+        setNotes(prev => prev.map(n => n.id === updatedNote.id ? updatedNote : n));
+        setSelectedNote(null);
     };
 
     return (
@@ -30,10 +35,22 @@ const MainView = ({ isOpen }) => {
 
                 <div className="columns-1 sm:columns-2 md:columns-3 gap-4 space-y-4">
                     {notes.map(note => (
-                        <NoteCard key={note.id} note={note} />
+                        <NoteCard
+                            key={note.id}
+                            note={note}
+                            onClick={() => setSelectedNote(note)}
+                        />
                     ))}
                 </div>
             </div>
+
+            {selectedNote && (
+                <EditNoteModal
+                    note={selectedNote}
+                    onClose={() => setSelectedNote(null)}
+                    onUpdate={updateNote}
+                />
+            )}
         </main>
     );
 };
